@@ -1,0 +1,74 @@
+[versions]
+# Проверено веб-поиском 15.08.2026 по официальным источникам (Android Developers,
+# Google Maven, GitHub Releases). Что именно откуда — см. ARCHITECTURE.md.
+agp = "9.2.0"
+kotlin = "2.3.21"
+ksp = "2.3.11"
+composeBom = "2026.08.00"
+hilt = "2.59.2"
+androidxHilt = "1.3.0"
+coreKtx = "1.17.0"
+lifecycle = "2.9.4"
+activityCompose = "1.12.0"
+room = "2.8.0"
+navigationCompose = "2.9.4"
+datastore = "1.2.1"
+okhttp = "5.1.0" # не перепроверено так же строго, как остальное выше — см. ARCHITECTURE.md
+workManager = "2.10.4"
+junit = "4.13.2"
+robolectric = "4.16.1" # подтверждено поиском: последний СТАБИЛЬНЫЙ релиз (4.17 — ещё beta на момент проверки)
+glance = "1.1.1" # подтверждено поиском — версия из официального codelab (developer.android.com/codelabs/glance)
+# Пункт 9 чек-листа (QR-сканер): подтверждено поиском 30.08.2026 по
+# официальной странице developers.google.com/ml-kit/vision/barcode-scanning/
+# code-scanner (обновлена 09.06.2026) — актуальная версия именно
+# play-services-code-scanner, НЕ путать с com.google.mlkit:barcode-scanning
+# (это другой, "бандленный" вариант с собственной camera-инфраструктурой,
+# который мы сознательно не используем — см. QrCodeScanner.kt).
+playServicesCodeScanner = "16.1.0"
+
+[plugins]
+android-application = { id = "com.android.application", version.ref = "agp" }
+kotlin-compose-compiler = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
+ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
+hilt = { id = "com.google.dagger.hilt.android", version.ref = "hilt" }
+
+[libraries]
+androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
+androidx-lifecycle-runtime-ktx = { group = "androidx.lifecycle", name = "lifecycle-runtime-ktx", version.ref = "lifecycle" }
+androidx-lifecycle-viewmodel-compose = { group = "androidx.lifecycle", name = "lifecycle-viewmodel-compose", version.ref = "lifecycle" }
+androidx-lifecycle-runtime-compose = { group = "androidx.lifecycle", name = "lifecycle-runtime-compose", version.ref = "lifecycle" }
+androidx-activity-compose = { group = "androidx.activity", name = "activity-compose", version.ref = "activityCompose" }
+
+compose-bom = { group = "androidx.compose", name = "compose-bom", version.ref = "composeBom" }
+compose-ui = { group = "androidx.compose.ui", name = "ui" }
+compose-ui-graphics = { group = "androidx.compose.ui", name = "ui-graphics" }
+compose-ui-tooling = { group = "androidx.compose.ui", name = "ui-tooling" }
+compose-ui-tooling-preview = { group = "androidx.compose.ui", name = "ui-tooling-preview" }
+compose-material3 = { group = "androidx.compose.material3", name = "material3" }
+compose-material-icons-core = { group = "androidx.compose.material", name = "material-icons-core" }
+# ИСПРАВЛЕНО (реальная ошибка сборки в GitHub Actions): StarBorder
+# (ServersScreen.kt, тумблер избранного) НЕ входит в material-icons-core
+# — только в extended. Версия не указана явно (без version.ref) —
+# подхватывается из compose-bom (platform(libs.compose.bom) в
+# app/build.gradle.kts), как и material-icons-core уже делает.
+compose-material-icons-extended = { group = "androidx.compose.material", name = "material-icons-extended" }
+
+hilt-android = { group = "com.google.dagger", name = "hilt-android", version.ref = "hilt" }
+hilt-compiler = { group = "com.google.dagger", name = "hilt-compiler", version.ref = "hilt" }
+androidx-hilt-navigation-compose = { group = "androidx.hilt", name = "hilt-navigation-compose", version.ref = "androidxHilt" }
+
+androidx-room-runtime = { group = "androidx.room", name = "room-runtime", version.ref = "room" }
+androidx-room-ktx = { group = "androidx.room", name = "room-ktx", version.ref = "room" }
+androidx-room-compiler = { group = "androidx.room", name = "room-compiler", version.ref = "room" }
+androidx-navigation-compose = { group = "androidx.navigation", name = "navigation-compose", version.ref = "navigationCompose" }
+androidx-datastore-preferences = { group = "androidx.datastore", name = "datastore-preferences", version.ref = "datastore" }
+okhttp = { group = "com.squareup.okhttp3", name = "okhttp", version.ref = "okhttp" }
+
+androidx-work-runtime-ktx = { group = "androidx.work", name = "work-runtime-ktx", version.ref = "workManager" }
+androidx-hilt-work = { group = "androidx.hilt", name = "hilt-work", version.ref = "androidxHilt" }
+androidx-hilt-compiler = { group = "androidx.hilt", name = "hilt-compiler", version.ref = "androidxHilt" }
+junit = { group = "junit", name = "junit", version.ref = "junit" }
+robolectric = { group = "org.robolectric", name = "robolectric", version.ref = "robolectric" }
+glance-appwidget = { group = "androidx.glance", name = "glance-appwidget", version.ref = "glance" }
+play-services-code-scanner = { group = "com.google.android.gms", name = "play-services-code-scanner", version.ref = "playServicesCodeScanner" }
+glance-material3 = { group = "androidx.glance", name = "glance-material3", version.ref = "glance" }

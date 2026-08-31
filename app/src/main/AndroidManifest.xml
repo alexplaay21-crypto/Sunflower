@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <!-- Подтверждено официальной документацией Android 14 (developer.android.com/
+         about/versions/14/changes/fgs-types-required, обновлено 2026-03-03):
+         VPN-приложения (настроенные через Settings > Network & Internet > VPN)
+         прямо названы одним из критериев для типа systemExempted. Разрешение
+         "normal", выдаётся автоматически, без диалога. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SYSTEM_EXEMPTED" />
+    <!-- Отдельного uses-permission для VPN не нужно: BIND_VPN_SERVICE ниже
+         на самом <service> ограничивает, кто может к нему привязаться,
+         а согласие пользователя на VPN — через VpnService.prepare(),
+         это intent-based системный диалог, не manifest-разрешение. -->
+
+    <!-- Пункт 4 чек-листа (прокси для выбранных приложений): без этого
+         <queries> элемента PackageManager.getInstalledApplications()
+         вернёт ОТФИЛЬТРОВАННЫЙ список на Android 11+ (API 30+) — тихо,
+         без ошибки, просто неполный список приложений в AppSelectionScreen.
+         Подтверждено официально (developer.android.com/training/
+         package-visibility): whitelisting ACTION_MAIN делает видимыми
+         именно launchable-приложения — это ровно то, что нужно для выбора
+         "какие приложения используют VPN" (системные компоненты без
+         launcher-иконки всё равно не имеет смысла показывать в этом
+         списке). QUERY_ALL_PACKAGES сознательно НЕ используется — это
+         ограниченное Google Play разрешение ("sensitive permission"),
+         которое не нужно для этого сценария. -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+        </intent>
+    </queries>
+
+    <application
+        android:name=".SunflowerApp"
+        android:allowBackup="true"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:fullBackupContent="@xml/backup_rules"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.Sunflower">
+
+        <!-- Пункт 9 чек-листа (QR-сканер): без этого meta-data модуль
+             сканера всё равно РАБОТАЕТ, но скачивается Google Play
+             Services лениво при первом вызове startScan() (может занять
+             несколько секунд с индикатором загрузки от самого Play
+             Services). С этой строкой модуль скачивается заранее, при
+             установке приложения из Play Store. Значение "barcode_ui" —
+             официально подтверждено (developers.google.com/ml-kit/vision/
+             barcode-scanning/code-scanner), это НЕ то же самое значение,
+             что у обычного (camera-based) ML Kit barcode-scanning
+             ("barcode" без _ui) — мы используем именно code-scanner. -->
+        <meta-data
+            android:name="com.google.mlkit.vision.DEPENDENCIES"
+            android:value="barcode_ui" />
+
+    <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:theme="@style/Theme.Sunflower">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <!-- Пункт 35 промта: deep links для vless/vmess/trojan/ss.
+                 android:host не указан — у этих схем нет единого host,
+                 значение после "://" сразу трактуется как userInfo/адрес
+                 (см. VlessUriParser и т.п.), поэтому фильтр по scheme без host. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="vless" />
+                <data android:scheme="vmess" />
+                <data android:scheme="trojan" />
+                <data android:scheme="ss" />
+            </intent-filter>
+        </activity>
+
+        <!-- ИСПРАВЛЕНО: раньше здесь вручную отключался стандартный
+             WorkManagerInitializer (androidx-startup) через tools:node="remove",
+             а SunflowerApp реализует Configuration.Provider — но нигде в коде
+             НЕ было ручного WorkManager.initialize(context, configuration).
+             Это гарантированный краш при первом WorkManager.getInstance(context)
+             (см. SubscriptionUpdateScheduler): "WorkManager is not initialized
+             properly. The most likely cause is that you disabled
+             WorkManagerInitializer in your manifest but forgot to call
+             WorkManager#initialize...". Официальная схема: implements
+             Configuration.Provider БЕЗ отключения автоинициализатора —
+             androidx-startup сам обнаруживает Configuration.Provider на
+             Application и подхватывает конфиг автоматически, ничего вручную
+             дёргать не нужно. Провайдер ниже больше не переопределяется. -->
+
+        <service
+            android:name=".tunnel.SunflowerVpnService"
+            android:exported="false"
+            android:foregroundServiceType="systemExempted"
+            android:permission="android.permission.BIND_VPN_SERVICE">
+            <intent-filter>
+                <action android:name="android.net.VpnService" />
+            </intent-filter>
+        </service>
+
+        <!-- Структура receiver+intent-filter+meta-data подтверждена
+             официальным codelab (developer.android.com/codelabs/glance). -->
+        <receiver
+            android:name=".widget.SunflowerWidgetReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/sunflower_widget_info" />
+        </receiver>
+
+    </application>
+
+</manifest>

@@ -1,0 +1,255 @@
+name: Build libXray AAR (experimental)
+
+# ЭКСПЕРИМЕНТАЛЬНЫЙ workflow, ОТДЕЛЬНЫЙ от основной сборки приложения
+# (build.yml). Основной APK НЕ зависит от результата этого джоба:
+# LibXrayBridge.callGeneratedBinding()/registerDialerControllerBinding()
+# пока явно бросают исключение вместо вызова реального класса, поэтому
+# app компилируется без .aar. Запускается только вручную
+# (workflow_dispatch), чтобы не гонять на каждый push заведомо
+# экспериментальный шаг.
+#
+# ПЕРЕПИСАН в этом проходе по факту сверки с ОФИЦИАЛЬНЫМ CI самого
+# XTLS/libXray (.github/workflows/build.yml в том репозитории, job
+# "android"), а не по угаданным по аналогии шагам. Предыдущая версия
+# этого файла содержала минимум 3 реальные ошибки, которые бы не дали
+# ему пройти:
+#   1. Версия NDK "27.0.12077973" — не та, которую фактически требует
+#      build/main.py; апстрим сам фиксирует её как NDK_VERSION: "r29".
+#   2. Ручная установка gomobile (`go install .../gomobile@latest`,
+#      `gomobile init`) — ЛИШНЯЯ и потенциально ломающая сборку: сам
+#      build/main.py (app/build.py: Builder.prepare_gomobile()) сам
+#      резолвит актуальную версию golang.org/x/mobile и ставит gobind +
+#      gomobile через `go get -tool` / `go install` перед вызовом
+#      `gomobile bind`. Двойная установка через `gomobile init` (команда,
+#      которой в современных версиях x/mobile для Android уже нет —
+#      NDK передаётся через ANDROID_NDK_HOME/ANDROID_HOME напрямую) могла
+#      бы просто упасть с ошибкой неизвестной команды.
+#   3. Ручной `export ANDROID_NDK_HOME=...` перед вызовом — избыточен и
+#      хрупок (полагается на структуру каталогов sdkmanager, которая не
+#      сверялась с исходником). Апстрим полагается на то, что экшен
+#      установки NDK сам выставляет ANDROID_NDK_HOME/ANDROID_NDK_ROOT в
+#      env джоба — используем тот же экшен (nttld/setup-ndk), что и они.
+#   4. Не проверялось, что итоговый .aar реально содержит нужные .so —
+#      "полагаться на то, что gomobile bind не упал" недостаточно по
+#      требованию промта. Добавлена проверка ABI/содержимого ниже.
+#
+# ЧТО ОСТАЁТСЯ НЕПОДТВЕРЖДЁННЫМ (честно, не скрыто):
+#   - Точный commit/tag XTLS/libXray, который нужно закрепить в проекте
+#     на постоянной основе. Сеть в среде, где готовился этот PR, была
+#     отключена — узнать актуальный HEAD через `git ls-remote` было
+#     невозможно. Вместо того чтобы вписать наугад правдоподобный на вид
+#     SHA (это было бы хуже, чем прозрачно оставить `main`), workflow
+#     параметризован входом `libxray_ref` с дефолтом "main" и явной
+#     инструкцией ниже, как его закрепить осознанно.
+#   - Само API version/xrayJson-протокол сверен по исходнику libXray на
+#     момент этой сессии (см. LibXrayBridge.kt) — но апстрим прямым
+#     текстом пишет "API не гарантированно стабилен", так что при смене
+#     закреплённого ref его стоит перепроверять заново, а не считать
+#     сверку одноразовой.
+#
+# КАК ЗАКРЕПИТЬ ref НА ПОСТОЯННОЙ ОСНОВЕ (сделать осознанно, руками,
+# после ревью, не вслепую):
+#   1. git ls-remote https://github.com/XTLS/libXray refs/heads/main
+#      → взять SHA.
+#   2. Проверить CHANGELOG/commits этого SHA на предмет breaking changes
+#      в invoke.go/invoke_model.go относительно того, что уже зашито в
+#      LibXrayBridge.kt/XrayTunnelEngine.kt.
+#   3. Заменить default инпута libxray_ref ниже на этот SHA (не "main"),
+#      чтобы сборки были воспроизводимы и не ломались тихо чужим коммитом.
+
+on:
+  workflow_dispatch:
+    inputs:
+      libxray_ref:
+        description: >
+          Git ref (branch/tag/commit SHA) репозитория XTLS/libXray для сборки.
+          НЕ закреплён на конкретный commit — см. комментарий в начале файла,
+          почему. Для воспроизводимых сборок передавайте сюда конкретный SHA.
+        required: false
+        default: "main"
+
+env:
+  # r29 — версия, которую фактически использует официальный CI самого
+  # XTLS/libXray (.github/workflows/build.yml, job android), а не
+  # угаданная по аналогии с другими Android+NDK проектами.
+  NDK_VERSION: "r29"
+
+jobs:
+  build-aar:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      CGO_ENABLED: "1"
+    steps:
+      - name: Checkout libXray source
+        uses: actions/checkout@v4
+        with:
+          repository: XTLS/libXray
+          ref: ${{ inputs.libxray_ref }}
+          path: libxray-src
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: stable
+          check-latest: true
+
+      - name: Download Go modules
+        working-directory: libxray-src
+        run: go mod download
+
+      - name: Set up JDK (Android)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Set up Android NDK
+        uses: nttld/setup-ndk@v1
+        id: setup-ndk
+        with:
+          ndk-version: ${{ env.NDK_VERSION }}
+          add-to-path: true
+
+      # build/main.py сам делает: prepare_xray_core (no-op без "local"),
+      # init_go_env (пинит github.com/xtls/xray-core на релизную
+      # pseudo-version прямо из go.mod libXray — см. build/app/build.py,
+      # DEFAULT_XRAY_CORE_VERSION), download_geo, затем ставит
+      # gobind/gomobile нужной версии и запускает
+      # `gomobile bind -target android -androidapi 21 ...`.
+      # ANDROID_NDK_HOME/ANDROID_NDK_ROOT в env уже выставлены шагом
+      # nttld/setup-ndk выше — вручную их указывать не нужно.
+      - name: Build Android AAR (python3 build/main.py android)
+        working-directory: libxray-src
+        env:
+          ANDROID_NDK_HOME: ${{ steps.setup-ndk.outputs.ndk-path }}
+        run: python3 build/main.py android
+
+      - name: Locate build output
+        id: locate
+        working-directory: libxray-src
+        run: |
+          set -euo pipefail
+          if [ ! -f libXray.aar ]; then
+            echo "::error::libXray.aar не найден в корне libxray-src после сборки — build/main.py android не отработал так, как ожидалось."
+            find . -maxdepth 2 -iname "*.aar" -o -iname "*.jar" | sed 's/^/  found: /'
+            exit 1
+          fi
+          echo "aar_path=libxray-src/libXray.aar" >> "$GITHUB_OUTPUT"
+
+      # Требование промта: не заявлять, что сборка успешна, только
+      # потому что gomobile bind вернул 0 — реально распаковываем .aar
+      # (это zip) и проверяем, что внутри jni/<abi>/*.so присутствуют
+      # именно те ABI, которые нужны реальным Android-устройствам
+      # (arm64-v8a — подавляющее большинство телефонов, x86_64 — эмулятор
+      # и некоторые Chromebook/планшеты).
+      - name: Verify AAR contains native libraries for required ABIs
+        working-directory: libxray-src
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/aar-inspect
+          unzip -q libXray.aar -d /tmp/aar-inspect
+
+          echo "== Содержимое AAR (верхний уровень) =="
+          find /tmp/aar-inspect -maxdepth 1 -mindepth 1 -exec basename {} \;
+
+          if [ ! -d /tmp/aar-inspect/jni ]; then
+            echo "::error::В AAR нет каталога jni/ — нативные библиотеки отсутствуют, это НЕ рабочий байндинг."
+            exit 1
+          fi
+
+          echo "== ABI внутри jni/ =="
+          find /tmp/aar-inspect/jni -maxdepth 1 -mindepth 1 -type d -exec basename {} \;
+
+          missing=0
+          for abi in arm64-v8a x86_64; do
+            so_count=$(find /tmp/aar-inspect/jni/"$abi" -iname "*.so" 2>/dev/null | wc -l | tr -d ' ')
+            if [ "$so_count" -lt 1 ]; then
+              echo "::error::ABI '$abi' отсутствует или не содержит .so файлов внутри jni/."
+              missing=1
+            else
+              echo "OK: jni/$abi содержит $so_count .so файл(ов):"
+              find /tmp/aar-inspect/jni/"$abi" -iname "*.so" -exec ls -la {} \;
+            fi
+          done
+
+          if [ "$missing" -eq 1 ]; then
+            echo "::error::Проверка ABI провалена — см. сообщения выше. AAR не будет опубликован как рабочий."
+            exit 1
+          fi
+
+          echo "== classes.jar присутствует? (Kotlin/Java-байндинги) =="
+          if [ ! -f /tmp/aar-inspect/classes.jar ]; then
+            echo "::error::В AAR нет classes.jar — Kotlin/Java-обёртки над нативным кодом отсутствуют."
+            exit 1
+          fi
+          echo "OK: classes.jar присутствует ($(stat -c%s /tmp/aar-inspect/classes.jar 2>/dev/null || stat -f%z /tmp/aar-inspect/classes.jar) байт)."
+
+      # НЕ ПОЛНОЦЕННЫЙ E2E: это статическая проверка байткода, а не
+      # реальный запуск Xray. Настоящий сетевой E2E-тест (Connect → TUN →
+      # Xray → трафик до внешнего сервера) в GitHub Actions runner'е
+      # невозможен без второго Android-устройства/эмулятора с реальным
+      # VPN-сервером на другом конце — честно фиксируем это здесь, а не
+      # притворяемся, что этот шаг его заменяет (см. также
+      # ARCHITECTURE.md, раздел "Что ещё остаётся непроверенным").
+      - name: List exported classes (best-effort, informational only)
+        working-directory: libxray-src
+        run: |
+          set -euo pipefail
+          if command -v javap >/dev/null 2>&1; then
+            unzip -p libXray.aar classes.jar > /tmp/libxray-classes.jar
+            mkdir -p /tmp/libxray-classes-unpacked
+            (cd /tmp/libxray-classes-unpacked && jar xf /tmp/libxray-classes.jar 2>/dev/null || unzip -q -o /tmp/libxray-classes.jar -d /tmp/libxray-classes-unpacked)
+            echo "== .class файлы, попавшие в AAR (для сверки имени пакета из LibXrayBridge.kt) =="
+            find /tmp/libxray-classes-unpacked -iname "*.class" | sed 's/^/  /'
+          else
+            echo "javap недоступен на раннере — пропускаем информационный листинг классов (не блокирует джоб)."
+          fi
+
+      - name: Upload AAR as workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: libxray-aar
+          path: |
+            libxray-src/libXray.aar
+            libxray-src/libXray-sources.jar
+          if-no-files-found: error
+
+  # Опциональный удобный шаг (пункт 7 задачи — "при необходимости
+  # автоматически помещал его в app/libs/ перед Android-сборкой"):
+  # НЕ коммитит и НЕ пушит ничего в репозиторий (у workflow нет для этого
+  # прав на запись, и запись бинарника в git осознанно исключена —
+  # см. .gitignore и app/libs/README.md). Вместо этого публикует ВТОРОЙ,
+  # отдельный artifact — снимок каталога app/ с уже положенным
+  # app/libs/libxray.aar, чтобы после скачивания сборка ЛОКАЛЬНО прошла
+  # `gradle assembleDebug` сразу, без ручного переименования файла.
+  stage-into-app-libs:
+    needs: build-aar
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout sunflower app
+        uses: actions/checkout@v4
+
+      - name: Download built AAR
+        uses: actions/download-artifact@v4
+        with:
+          name: libxray-aar
+          path: downloaded-aar
+
+      - name: Stage AAR into app/libs/libxray.aar
+        run: |
+          set -euo pipefail
+          # Имя файла нарочно lowercase — app/build.gradle.kts ищет
+          # ровно "libs/libxray.aar" (см. val libXrayAar = file(...)).
+          cp downloaded-aar/libXray.aar app/libs/libxray.aar
+          ls -la app/libs/
+
+      - name: Upload app/ with staged AAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: sunflower-app-with-libxray-aar
+          path: app/
+          if-no-files-found: error

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+Структура подтверждена официальным codelab (developer.android.com/codelabs/glance).
+Без android:configure — виджету не нужен экран настройки (нет per-виджет
+конфигурации: все инстансы показывают одно и то же глобальное состояние
+туннеля, в отличие от примера с выбором контакта в codelab).
+-->
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:minWidth="110dp"
+    android:minHeight="110dp"
+    android:targetCellWidth="2"
+    android:targetCellHeight="2"
+    android:resizeMode="horizontal|vertical"
+    android:widgetCategory="home_screen"
+    android:updatePeriodMillis="1800000"
+    android:initialLayout="@layout/glance_default_loading_layout" />

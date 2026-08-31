@@ -1,0 +1,213 @@
+<resources>
+    <string name="app_name">Sunflower</string>
+
+    <!-- Navigation -->
+    <string name="nav_servers">Серверы</string>
+    <string name="nav_subscriptions">Подписки</string>
+    <string name="nav_settings">Настройки</string>
+    <string name="nav_logs">Логи</string>
+    <string name="nav_reset">Сброс</string>
+    <string name="nav_about">О приложении</string>
+    <string name="cd_back">Назад</string>
+    <string name="action_open_system_vpn_settings">Открыть системные настройки VPN (Always-on VPN)</string>
+
+    <!-- Servers -->
+    <string name="servers_empty">Нет доступных серверов</string>
+    <string name="favorite_add">В избранное</string>
+    <string name="favorite_remove">Убрать из избранного</string>
+    <string name="action_connect">Подключиться</string>
+    <string name="action_connecting">…</string>
+    <string name="action_disconnect">Отключиться</string>
+    <string name="server_summary">%1$s · %2$s:%3$d</string>
+
+    <!-- Ping / "Тест всех" (пункты 5, 13 чек-листа) -->
+    <string name="ping_test_server">Проверить сервер</string>
+    <string name="ping_test_all">Тест всех</string>
+    <string name="ping_result_ms">%1$d мс</string>
+    <string name="ping_result_failed">Недоступен</string>
+    <string name="ping_result_never">Не проверялся</string>
+    <string name="ping_blocked_while_connected">Сначала отключитесь, чтобы протестировать все серверы</string>
+
+    <!-- Subscriptions -->
+    <string name="action_add_subscription">Добавить подписку</string>
+    <string name="subscriptions_empty">У вас пока нет подписок</string>
+    <string name="subscription_update_failed">Не удалось обновить подписку</string>
+    <string name="action_refresh">Обновить</string>
+    <string name="action_delete">Удалить</string>
+
+    <!-- Add subscription -->
+    <string name="label_name">Название</string>
+    <string name="name_counter">%1$d/%2$d</string>
+    <string name="clipboard_empty">Буфер обмена пуст.</string>
+    <string name="action_paste">Вставить</string>
+    <string name="action_scan_qr">Сканировать QR-код</string>
+    <string name="qr_scan_empty">Код не распознан — попробуйте ещё раз</string>
+    <string name="label_allow_insecure">Разрешать небезопасные соединения</string>
+    <string name="warning_allow_insecure">Использование небезопасных сертификатов снижает безопасность соединения.</string>
+    <string name="label_send_hwid_cookie">Отправлять HWID в Cookie</string>
+    <string name="action_save">Сохранить</string>
+
+    <!-- Settings -->
+    <string name="section_vpn_settings">Настройки VPN</string>
+    <string name="label_kill_switch">Kill Switch</string>
+    <string name="kill_switch_hint">Только на уровне приложения: блокирует трафик, пока приложение запущено, если соединение оборвалось. Для системной гарантии используйте Always-on VPN ниже.</string>
+    <string name="label_allow_lan">Разрешить подключения из LAN</string>
+    <string name="label_auto_connect">Автоподключение при запуске приложения</string>
+    <string name="section_autostart">Автозапуск</string>
+    <string name="label_autostart_on_boot">Запускать при загрузке устройства</string>
+    <string name="section_appearance">Внешний вид</string>
+    <string name="label_theme">Тема</string>
+    <string name="theme_system">Как в системе</string>
+    <string name="theme_light">Светлая</string>
+    <string name="theme_dark">Тёмная</string>
+    <string name="section_subscriptions">Подписки</string>
+    <string name="label_auto_update">Автообновление</string>
+    <string name="interval_never">Никогда</string>
+    <string name="interval_6h">Каждые 6 часов</string>
+    <string name="interval_12h">Каждые 12 часов</string>
+    <string name="interval_daily">Ежедневно</string>
+
+    <!-- Logs -->
+    <string name="action_copy">Копировать</string>
+    <string name="action_share">Поделиться</string>
+    <string name="action_clear">Очистить</string>
+    <string name="logs_empty">Логов пока нет</string>
+    <string name="share_logs_chooser_title">Поделиться логами</string>
+
+    <!-- Reset -->
+    <string name="reset_settings_label">Сбросить настройки</string>
+    <string name="reset_settings_message">Вернуть Kill Switch, Allow LAN, автоподключение и тему к значениям по умолчанию?</string>
+    <string name="reset_servers_label">Удалить серверы</string>
+    <string name="reset_servers_message">Удалить ВСЕ серверы (включая локально добавленные)? Это нельзя отменить.</string>
+    <string name="reset_subscriptions_label">Удалить подписки</string>
+    <string name="reset_subscriptions_message">Удалить ВСЕ подписки и их серверы? Это нельзя отменить.</string>
+    <string name="reset_full_label">Полный сброс</string>
+    <string name="reset_full_message">Удалить всё: настройки, серверы, подписки и логи? Это нельзя отменить.</string>
+    <string name="action_confirm">Подтвердить</string>
+    <string name="action_cancel">Отмена</string>
+
+    <!-- About -->
+    <string name="about_version">Версия %1$s</string>
+    <string name="about_description">Клиент для пользовательских VPN/proxy-подписок и конфигураций (VLESS/VMess/Trojan/Shadowsocks) поверх Xray-core.</string>
+    <string name="contact_developer">Написать разработчику</string>
+    <string name="contact_developer_subject">Sunflower Utility Proxy — обратная связь</string>
+    <string name="contact_developer_no_app">На устройстве не найдено приложение для отправки почты.</string>
+
+    <!-- Widget -->
+    <string name="widget_status_connected">Подключено</string>
+    <string name="widget_status_connecting">Подключение…</string>
+    <string name="widget_status_disconnected">Отключено</string>
+    <string name="widget_status_error">Ошибка подключения</string>
+    <string name="widget_description">Статус подключения Sunflower</string>
+
+    <string name="error_subscription_empty">Пустой ответ подписки.</string>
+    <string name="error_subscription_unknown_format">Неизвестный формат подписки: ни Base64, ни список ссылок.</string>
+    <string name="error_subscription_encrypted_unsupported">Функция требует настройки age.secretKey — расшифровка подписок пока не реализована.</string>
+    <string name="error_subscription_fetch_failed">Не удалось загрузить подписку: %1$s</string>
+    <string name="error_subscription_no_servers_found">Подписка загружена, но не удалось распознать ни одного сервера.</string>
+    <string name="error_subscription_refresh_failed_detail">Не удалось обновить подписку: %1$s</string>
+    <string name="error_subscription_refresh_failed">Не удалось обновить подписку.</string>
+    <string name="error_subscription_refresh_zero_servers_detail">Обновление вернуло 0 серверов — старые серверы сохранены.</string>
+    <string name="error_subscription_refresh_zero_servers">Обновление вернуло 0 серверов.</string>
+    <string name="error_uri_unsupported_format">Неподдерживаемый формат ссылки.</string>
+    <string name="error_empty_response">Пустой ответ</string>
+    <string name="error_http_status">HTTP %1$d</string>
+    <string name="log_subscription_update_failed">Ошибка обновления подписки %1$s: %2$s</string>
+    <string name="error_unknown_protocol">Неизвестный протокол: %1$s</string>
+    <string name="error_unknown_libxray">Неизвестная ошибка libXray</string>
+    <string name="error_tun_fd_env_failed">Не удалось передать TUN fd в окружение процесса: %1$s</string>
+    <string name="log_connection_failed">Ошибка подключения: %1$s</string>
+    <string name="error_libxray_unavailable">libXray недоступен</string>
+    <string name="error_libxray_not_linked">Движок Xray ещё не подключён к этой сборке (нет libXray AAR) — см. ARCHITECTURE.md</string>
+    <string name="log_connect_ignored_already_active">connect() вызван при уже активном туннеле — игнорируем</string>
+    <string name="log_connecting_to_server">Подключение к серверу id=%1$d</string>
+    <string name="log_connected_to_server">Подключено, serverId=%1$d</string>
+    <string name="log_disconnecting">Отключение</string>
+    <string name="log_vpn_missing_start_extras">onStartCommand без serverId/конфига — останавливаемся</string>
+    <string name="log_vpn_tun_establish_failed">Не удалось поднять TUN-интерфейс</string>
+    <string name="log_vpn_kill_switch_blocking">Kill switch активен: подключение не удалось (%1$s), трафик заблокирован</string>
+    <string name="log_vpn_kill_switch_off_tearing_down">Подключение не удалось (%1$s), kill switch выключен — снимаем VPN</string>
+    <string name="log_vpn_app_not_found">Прокси для приложений: пакет %1$s не найден (удалён?), пропускаем</string>
+    <string name="log_config_build_failed">Не удалось собрать конфиг для %1$s: %2$s</string>
+    <string name="notification_channel_description">Статус VPN-подключения</string>
+    <string name="notification_vpn_active">VPN активен</string>
+    <string name="notification_kill_switch_blocked">Kill switch: трафик заблокирован (нет подключения)</string>
+    <string name="log_tun_fd_env_failed">Не удалось установить XRAY_TUN_FD: %1$s</string>
+    <string name="log_dialer_controller_register_failed">Не удалось зарегистрировать DialerController: %1$s</string>
+    <string name="log_run_xray_unavailable">runXray недоступен: %1$s</string>
+    <string name="log_stop_xray_unavailable">stopXray недоступен: %1$s</string>
+    <string name="log_boot_autostart_disabled">BOOT_COMPLETED получен, автозапуск выключен в настройках — ничего не делаем</string>
+    <string name="log_boot_no_last_server">Автозапуск включён, но ещё ни разу не было успешного подключения — нечем автозапускаться</string>
+    <string name="log_boot_server_deleted">Автозапуск: сервер id=%1$d больше не существует (удалён)</string>
+    <string name="log_boot_config_build_failed">Автозапуск: не удалось собрать конфиг для %1$s: %2$s</string>
+    <string name="log_boot_connecting">Автозапуск: подключаемся к %1$s</string>
+
+    <string name="parse_error_vless_missing_uuid">vless://: отсутствует UUID перед @</string>
+    <string name="parse_error_vless_missing_host">vless://: отсутствует host</string>
+    <string name="parse_error_vless_missing_port">vless://: отсутствует port</string>
+    <string name="parse_error_vless_generic">vless://: не удалось разобрать ссылку (%1$s)</string>
+    <string name="parse_error_ss_missing_host">ss://: отсутствует host (поддерживается только формат SIP002)</string>
+    <string name="parse_error_ss_missing_port">ss://: отсутствует port</string>
+    <string name="parse_error_ss_missing_userinfo">ss://: отсутствует method:password перед @</string>
+    <string name="parse_error_ss_decode_failed">ss://: не удалось декодировать method:password</string>
+    <string name="parse_error_ss_split_failed">ss://: не удалось разобрать method:password</string>
+    <string name="parse_error_ss_generic">ss://: не удалось разобрать ссылку (%1$s)</string>
+    <string name="parse_error_vmess_base64">vmess://: не удалось декодировать base64 (%1$s)</string>
+    <string name="parse_error_vmess_missing_host">vmess://: отсутствует поле \"add\" (host)</string>
+    <string name="parse_error_vmess_missing_port">vmess://: некорректный или отсутствующий port</string>
+    <string name="parse_error_vmess_missing_uuid">vmess://: отсутствует поле \"id\" (UUID)</string>
+    <string name="parse_error_vmess_bad_json">vmess://: некорректный JSON (%1$s)</string>
+    <string name="parse_error_trojan_missing_password">trojan://: отсутствует пароль перед @</string>
+    <string name="parse_error_trojan_missing_host">trojan://: отсутствует host</string>
+    <string name="parse_error_trojan_missing_port">trojan://: отсутствует port</string>
+    <string name="parse_error_trojan_generic">trojan://: не удалось разобрать ссылку (%1$s)</string>
+
+    <string name="log_deeplink_imported">Сервер импортирован из deep link</string>
+    <string name="log_deeplink_import_failed">Не удалось импортировать: %1$s</string>
+
+    <!-- Пункт 18 чек-листа: accessibility -->
+    <string name="cd_setting_value_format">%1$s: %2$s</string>
+    <string name="cd_testing_in_progress">Проверка…</string>
+    <string name="cd_loading">Загрузка…</string>
+
+    <!-- Пункт 10 чек-листа: JSON-вкладка -->
+    <string name="error_json_empty">Пустой JSON.</string>
+    <string name="error_json_invalid">Некорректный JSON: %1$s</string>
+    <string name="tab_subscription">Подписка</string>
+    <string name="tab_link">Ссылка</string>
+    <string name="tab_json">JSON</string>
+    <string name="hint_link_tab">Вставьте одну ссылку vless://, vmess://, trojan:// или ss:// — добавится как отдельный сервер, не подписка.</string>
+    <string name="label_link">Ссылка</string>
+    <string name="hint_json_tab">Вставьте сырой Xray outbound JSON-объект (для опытных пользователей). При подключении используется точно как вставлено — protocol/host/port ниже нужны только для отображения.</string>
+    <string name="label_json">Outbound JSON</string>
+
+    <!-- Пункт 4 чек-листа: прокси для выбранных приложений -->
+    <string name="title_per_app_proxy">Прокси для приложений</string>
+    <string name="label_per_app_proxy_enabled">Только выбранные приложения используют VPN</string>
+    <string name="hint_per_app_proxy">Если выключено — через VPN идут все приложения (по умолчанию). Если включено — только отмеченные ниже приложения идут через туннель, остальные используют обычное подключение.</string>
+    <string name="hint_per_app_proxy_empty_selection">Пока ничего не выбрано — пока не отметите хотя бы одно приложение, через VPN пойдут все (откат к полному туннелю).</string>
+    <string name="label_search_apps">Поиск приложений</string>
+    <string name="apps_empty">Приложения не найдены</string>
+
+    <!-- Пункт 6 чек-листа: локальный SOCKS-прокси (Inbounds) -->
+    <string name="section_local_proxy">Локальный прокси</string>
+    <string name="label_local_proxy_enabled">Локальный SOCKS5-прокси</string>
+    <string name="hint_local_proxy">Открывает Xray как SOCKS5-прокси на 127.0.0.1 для других приложений/инструментов на этом устройстве — независимо от самого VPN-туннеля.</string>
+    <string name="label_local_proxy_port">Порт</string>
+    <string name="error_port_range">Порт должен быть от 1024 до 65535</string>
+
+    <!-- Пункт 3 чек-листа: маршрутизация -->
+    <string name="section_routing">Маршрутизация</string>
+    <string name="hint_routing_settings_summary">Направляйте определённые домены или диапазоны IP напрямую (в обход прокси) или блокируйте их полностью.</string>
+    <string name="title_routing">Правила маршрутизации</string>
+    <string name="hint_routing">Правила проверяются по порядку — побеждает первое совпадение. Для трафика без совпадений используется обычный прокси.</string>
+    <string name="label_domain_strategy">Стратегия домена</string>
+    <string name="routing_rules_empty">Правил пока нет — весь трафик идёт через прокси.</string>
+    <string name="routing_rule_action_label">Действие: %1$s</string>
+    <string name="title_add_routing_rule">Добавить правило</string>
+    <string name="label_match_type">Тип совпадения</string>
+    <string name="hint_match_domain">Домен (например, domain:example.com, keyword:ads)</string>
+    <string name="hint_match_ip">IP / CIDR (например, 10.0.0.0/8)</string>
+    <string name="label_action">Действие</string>
+    <string name="action_add_rule">Добавить правило</string>
+</resources>

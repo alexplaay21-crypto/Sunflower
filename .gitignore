@@ -1,0 +1,19 @@
+*.iml
+.gradle/
+/local.properties
+.idea/
+.DS_Store
+/build
+/app/build
+/captures
+.externalNativeBuild
+.cxx
+*.apk
+*.aab
+*.keystore
+*.jks
+
+# libXray AAR — большой бинарник, получаемый отдельно из
+# build-libxray-aar.yml (см. app/libs/README.md), не хранится в git.
+app/libs/*.aar
+app/libs/*.jar
