@@ -115,7 +115,7 @@ android {
 // как обычно — просто без реального Xray-бэкенда (LibXrayBridge продолжит
 // бросать понятное исключение вместо тихого падения на неразрешённой
 // зависимости).
-val libXrayAar = file("libs/libxray.aar")
+val libXrayAar = file("libs/libXray.aar")
 
 dependencies {
     implementation(libs.androidx.core.ktx)
